@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>غياب فصل 1/2</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    direction: rtl;
+    color: white;
+    overflow-x: hidden;
+}
+
+/* 🌈 خلفية متحركة بدون فراغات */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    background-size: 300% 300%;
+    animation: moveBg 12s ease infinite;
+    z-index: -1;
+}
+
+/* حركة الخلفية */
+@keyframes moveBg {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+}
+
+/* 🔥 اللوجو */
+.logo {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 18px;
+    color: #00ffe5;
+    text-shadow: 0 0 10px #00ffe5;
+}
+
+/* العنوان */
+h1 {
+    text-align: center;
+    color: white;
+}
+
+/* المشرف */
+.teacher {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #ffd166;
+}
+
+/* الحاوية */
+.container {
+    display: flex;
+    justify-content: center;
+}
+
+/* الجدول */
+.table {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+/* 📦 كروت الأيام */
+.day {
+    margin: 10px;
+    padding: 12px;
+    min-width: 240px;
+    border-radius: 15px;
+
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(8px);
+
+    box-shadow: 0 0 15px rgba(0,255,255,0.15);
+    transition: 0.3s;
+}
+
+.day:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 25px rgba(0,255,255,0.4);
+}
+
+.day h3 {
+    text-align: center;
+    color: #00e5ff;
+}
+
+/* الصف */
+.row {
+    display: flex;
+    justify-content: space-between;
+    margin: 6px 0;
+    align-items: center;
+}
+
+.name {
+    font-size: 14px;
+}
+
+/* الاختيارات */
+select {
+    padding: 4px;
+    border-radius: 6px;
+    border: none;
+    outline: none;
+}
+
+/* النتيجة */
+.result {
+    margin-top: 8px;
+    font-size: 14px;
+    padding: 6px;
+    border-radius: 8px;
+    text-align: center;
+    background: rgba(255,255,255,0.1);
+}
+
+/* الزر */
+button {
+    margin-top: 10px;
+    width: 100%;
+    padding: 8px;
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+
+    background: linear-gradient(90deg, #00ffe5, #00c3ff);
+    color: black;
+    font-weight: bold;
+
+    box-shadow: 0 0 10px #00ffe5;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px #00ffe5;
+}
+</style>
+</head>
+
+<body>
+
+<div class="logo">𝐊𝐀𝐑𝐄𝐙𝐌𝐀𝐓𝐈𝐊 ┋: ᡴꪫ ⁽♔₎┋</div>
+
+<h1>📋 غياب فصل 1/2</h1>
+<div class="teacher">👨‍🏫 إشراف: محمد العجوز</div>
+
+<div class="container">
+<div class="table" id="daysContainer"></div>
+</div>
+
+<script>
+const names = [
+"احمد محمد","محمد حسام","خالد خلف","حمزة سمير","خالد عصام","يوسف صفوت","محمود ابو الذهب",
+"زين العابدين","خالد عبدالناصر","حمزة صابر","عبدالرحمن محمد","محمد كمال","كريم منصور","اكرم منصور"
+];
+
+const days = [
+"الأحد 3 مايو",
+"الاثنين 4 مايو",
+"الثلاثاء 5 مايو",
+"الأربعاء 6 مايو",
+"الخميس 7 مايو"
+];
+
+const container = document.getElementById("daysContainer");
+
+/* 💾 حفظ تلقائي */
+let savedData = JSON.parse(localStorage.getItem("attendance")) || {};
+
+days.forEach((day, dayIndex) => {
+
+    let dayDiv = document.createElement("div");
+    dayDiv.className = "day";
+
+    let title = document.createElement("h3");
+    title.innerText = day;
+    dayDiv.appendChild(title);
+
+    names.forEach((name, i) => {
+
+        let row = document.createElement("div");
+        row.className = "row";
+
+        let nameSpan = document.createElement("span");
+        nameSpan.className = "name";
+        nameSpan.innerText = name;
+
+        let select = document.createElement("select");
+
+        select.innerHTML = `
+            <option value="حاضر">حاضر</option>
+            <option value="غائب">غائب</option>
+        `;
+
+        let key = `${dayIndex}_${i}`;
+
+        if (savedData[key]) {
+            select.value = savedData[key];
+        }
+
+        select.onchange = () => {
+            savedData[key] = select.value;
+            localStorage.setItem("attendance", JSON.stringify(savedData));
+        };
+
+        row.appendChild(nameSpan);
+        row.appendChild(select);
+        dayDiv.appendChild(row);
+    });
+
+    let resultDiv = document.createElement("div");
+    resultDiv.className = "result";
+    resultDiv.innerText = "اضغط احسب اليوم";
+    dayDiv.appendChild(resultDiv);
+
+    let btn = document.createElement("button");
+    btn.innerText = "احسب اليوم";
+
+    btn.onclick = () => {
+        let present = 0;
+        let absent = 0;
+
+        let selects = dayDiv.querySelectorAll("select");
+
+        selects.forEach(sel => {
+            if (sel.value === "حاضر") present++;
+            else absent++;
+        });
+
+        resultDiv.innerHTML =
+        `🟢 الحضور: <b>${present}</b> | 🔴 الغياب: <b>${absent}</b>`;
+    };
+
+    dayDiv.appendChild(btn);
+    container.appendChild(dayDiv);
+});
+</script>
+
+</body>
+</html>
